@@ -38,25 +38,24 @@ CATEGORIAS_KINO = {
 
 UNIVERSO = range(1, 26)  # Números posibles: del 1 al 25 (el 26 no se incluye)
 
-def simular_carton(jugada: set[int], categorias: dict) -> tuple[int, dict]:
-    """
-    Simula un cartón completo contra todas las categorías de 14 números.
-    Retorna el total ganado y un diccionario con los premios obtenidos.
-    """
+UNIVERSO = range(1, 26)
+
+def simular_carton(jugada: set[int], categorias: dict) -> tuple[int, dict, dict]:
     total_ganado = 0
     premios_ganados = {}
+    sorteos = {}  # Guarda los 14 números que salieron en cada uno de los 8 premios
 
     for nombre_juego, tabla_premios in categorias.items():
-        # 1. Generar 14 números ganadores sin repetición y convertirlos a set
         sorteo = set(random.sample(UNIVERSO, 14))
-
-        # 2. Contar coincidencias usando intersección de conjuntos (&)
         aciertos = len(jugada & sorteo)
-
-        # 3. Consultar si esa cantidad de aciertos tiene premio
         premio = tabla_premios.get(aciertos, 0)
 
-        # 4. Acumular solo si hubo ganancia
+        # Registramos el resultado del sorteo siempre, haya premio o no
+        sorteos[nombre_juego] = {
+            "numeros": sorted(sorteo),
+            "aciertos": aciertos,
+        }
+
         if premio > 0:
             total_ganado += premio
             premios_ganados[nombre_juego] = {
@@ -64,24 +63,18 @@ def simular_carton(jugada: set[int], categorias: dict) -> tuple[int, dict]:
                 "premio": premio,
             }
 
-    return total_ganado, premios_ganados
+    return total_ganado, premios_ganados, sorteos
 
-def simular_n_cartones(
-    jugada: set[int],
-    n_cartones: int,
-    categorias: dict,
-    costo_carton: int
-) -> dict:
-    """
-    Simula N cartones del Kino y devuelve un resumen financiero y de premios.
-    """
+def simular_n_cartones(jugada: set[int], n_cartones: int, categorias: dict, costo_carton: int) -> dict:
     gasto_total = n_cartones * costo_carton
     ganancia_total = 0
     conteo_premios = Counter()
+    ultimo_sorteo = {}
 
     for _ in range(n_cartones):
-        ganancia, detalle = simular_carton(jugada, categorias)
+        ganancia, detalle, sorteos = simular_carton(jugada, categorias)
         ganancia_total += ganancia
+        ultimo_sorteo = sorteos  # Se queda con los 8 sorteos del último intento
 
         for juego, info in detalle.items():
             clave = f"{juego} ({info['aciertos']} aciertos)"
@@ -97,20 +90,17 @@ def simular_n_cartones(
         "balance": balance,
         "retorno_pct": retorno_pct,
         "conteo_premios": conteo_premios,
+        "ultimo_sorteo": ultimo_sorteo,
     }
 
 mi_jugada = {1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 24, 25}
-resultado = simular_n_cartones(mi_jugada, 1_000, CATEGORIAS_KINO, COSTO_CARTON)
+res = simular_n_cartones(mi_jugada, 1_000, CATEGORIAS_KINO, COSTO_CARTON)
 
-print(f"Cartones jugados : {resultado['n_cartones']:,}")
-print(f"Gasto total      : ${resultado['gasto_total']:,}")
-print(f"Ganancia total   : ${resultado['ganancia_total']:,}")
-print(f"Balance neto     : ${resultado['balance']:+,}")
-print(f"Retorno (ROI)    : {resultado['retorno_pct']:.2f}%\n")
+print(f"Gasto: ${res['gasto_total']:,} | Ganancia: ${res['ganancia_total']:,} | Balance: ${res['balance']:+,}\n")
 
-print("Desglose de premios:")
-for premio, cantidad in resultado["conteo_premios"].most_common():
-    print(f"  - {premio}: {cantidad} veces")
+print(f"Números que salieron en el sorteo #{res['n_cartones']}:")
+for juego, datos in res["ultimo_sorteo"].items():
+    print(f"  - {juego} ({datos['aciertos']} aciertos): {datos['numeros']}")
 
 
 
