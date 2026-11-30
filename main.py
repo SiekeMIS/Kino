@@ -93,8 +93,8 @@ def simular_n_cartones(jugada: set[int], n_cartones: int, categorias: dict, cost
         "ultimo_sorteo": ultimo_sorteo,
     }
 
-mi_jugada = {1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 24, 25}
-res = simular_n_cartones(mi_jugada, 1_000, CATEGORIAS_KINO, COSTO_CARTON)
+mi_jugada = {2, 14, 19, 9, 20, 7, 1, 15, 12, 11, 5, 6, 3, 25}
+res = simular_n_cartones(mi_jugada, 10_000, CATEGORIAS_KINO, COSTO_CARTON)
 
 print(f"Gasto: ${res['gasto_total']:,} | Ganancia: ${res['ganancia_total']:,} | Balance: ${res['balance']:+,}\n")
 
